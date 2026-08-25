@@ -46,6 +46,8 @@ export interface Customer {
   phone: string
   address: string
   neighborhood: string
+  complement?: string
+  referencePoint?: string
 }
 
 export type PaymentMethod = 'pix' | 'cartao' | 'dinheiro' | 'link'
