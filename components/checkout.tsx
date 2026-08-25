@@ -72,6 +72,8 @@ export function Checkout({ onBack, onComplete }: CheckoutProps) {
     phone: '',
     address: '',
     neighborhood: '',
+    complement: '',
+    referencePoint: '',
   })
   const [selectedPayment, setSelectedPayment] = useState<PaymentMethod>('pix')
   const [observation, setObservation] = useState('')
@@ -236,6 +238,8 @@ export function Checkout({ onBack, onComplete }: CheckoutProps) {
 👤 *Cliente:* ${customer.name}
 📞 *Telefone:* ${customer.phone}
 📍 *Endereço:* ${customer.address}
+🏠 *Complemento:* ${customer.complement || 'Não informado'}
+🧭 *Referência:* ${customer.referencePoint || 'Não informado'}
 🏘️ *Bairro:* ${customer.neighborhood}
 
 🍟 *Itens:*
@@ -333,6 +337,8 @@ ${itemsList}${globalObsLine}
 👤 *Cliente:* ${customer.name}
 📞 *Telefone:* ${customer.phone}
 📍 *Endereço:* ${customer.address}
+🏠 *Complemento:* ${customer.complement || 'Não informado'}
+🧭 *Referência:* ${customer.referencePoint || 'Não informado'}
 🏘️ *Bairro:* ${customer.neighborhood}
 
 🍟 *Itens:*
@@ -433,6 +439,28 @@ ${itemsList}
                   onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
                   className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
                   required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="complement" className="text-foreground">Complemento (opcional)</Label>
+                <Input
+                  id="complement"
+                  placeholder="Apto, casa, número..."
+                  value={customer.complement}
+                  onChange={(e) => setCustomer({ ...customer, complement: e.target.value })}
+                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="referencePoint" className="text-foreground">Ponto de referência (opcional)</Label>
+                <Input
+                  id="referencePoint"
+                  placeholder="Próximo a..."
+                  value={customer.referencePoint}
+                  onChange={(e) => setCustomer({ ...customer, referencePoint: e.target.value })}
+                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
                 />
               </div>
 

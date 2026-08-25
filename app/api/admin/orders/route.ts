@@ -10,6 +10,8 @@ interface PedidoRow {
   cliente_nome: string
   telefone: string | null
   endereco: string | null
+  complemento_endereco: string | null
+  ponto_referencia: string | null
   bairro: string | null
   forma_pagamento: string
   observacoes: string | null
@@ -40,6 +42,8 @@ function rowToOrder(row: PedidoRow) {
       phone: row.telefone ?? '',
       address: row.endereco ?? '',
       neighborhood: row.bairro ?? '',
+      complement: row.complemento_endereco ?? '',
+      referencePoint: row.ponto_referencia ?? '',
     },
     items,
     observation,

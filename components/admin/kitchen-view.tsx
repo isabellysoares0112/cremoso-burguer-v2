@@ -84,33 +84,29 @@ function playBeep() {
 
 function handlePrint(order: Order) {
   const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-  const obsLine = order.observation?.trim()
-    ? `\n      OBSERVAÇÃO:\n      ${order.observation.replace(/\n/g, '\n      ')}`
-    : ''
-  const content = `
-      CREMOSO BURGUER
-      ================
-      Pedido #${String(order.number).padStart(3, '0')}
-      ${format(new Date(order.createdAt), 'dd/MM/yyyy HH:mm')}
-
-      Cliente: ${order.customer.name}
-      Tel: ${order.customer.phone}
-      End: ${order.customer.address}
-      Bairro: ${order.customer.neighborhood}
-
-      ITENS:
-      ${order.items.map(i => `${i.quantity}x ${i.product?.name}`).join('\n      ')}${obsLine}
-
-      Pagamento: ${order.paymentMethod?.toUpperCase()}
-      TOTAL: ${fmt(order.total)}
-    `
+  const esc = (value: unknown) => String(value ?? '').replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char] || char))
+  const line = '--------------------------------'
+  const items = order.items.map((item) => {
+    const addons = (item.addons || []).map((selected) => `${selected.quantity > 1 ? `${selected.quantity}x ` : ''}${selected.addon.name}`).join(', ')
+    const observation = item.observation?.trim() ? `<div class="muted">Obs: ${esc(item.observation)}</div>` : ''
+    return `<div class="item"><b>${item.quantity}x ${esc(item.product?.name)}</b>${addons ? `<div class="muted">Adicionais: ${esc(addons)}</div>` : ''}${observation}</div>`
+  }).join('')
+  const observation = order.observation?.trim() ? `<div class="section"><b>OBSERVAÇÕES:</b><div>${esc(order.observation).replace(/\n/g, '<br>')}</div></div>` : ''
+  const html = `<!DOCTYPE html><html><head><title>Pedido #${esc(order.number)}</title><style>
+    @page{size:48mm 100mm;margin:0}*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Arial,sans-serif;color:#111;font-size:11px;line-height:1.35}.ticket{width:48mm;min-height:100mm;margin:12px auto;padding:7mm 5mm;background:#fff}.logo{font-weight:900;font-size:17px;line-height:.9;text-align:center;margin-bottom:8px}.logo span{display:block}.section{border-top:1px dashed #111;padding-top:6px;margin-top:6px}.item{margin:5px 0}.muted{font-size:10px}.row{display:flex;justify-content:space-between}.footer{text-align:center;border-top:1px dashed #111;padding-top:7px;margin-top:8px;font-size:12px}@media print{body{background:#fff}.ticket{margin:0;box-shadow:none}}
+  </style></head><body><main class="ticket">
+    <div class="logo"><span>CREMOSO</span><span>BURGUER</span></div>
+    <div>PEDIDO: <b>#${String(order.number).padStart(3, '0')}</b></div>
+    <div>DATA: ${format(new Date(order.createdAt), 'dd/MM/yyyy HH:mm')}</div>
+    <div class="section"><div>CLIENTE: ${esc(order.customer.name)}</div><div>TEL: ${esc(order.customer.phone)}</div></div>
+    <div class="section"><div>END: ${esc(order.customer.address)}</div><div>COMP: ${esc(order.customer.complement || 'Não informado')}</div><div>REF: ${esc(order.customer.referencePoint || 'Não informado')}</div><div>BAIRRO: ${esc(order.customer.neighborhood)}</div></div>
+    <div class="section"><b>ITENS:</b>${items}</div>${observation}
+    <div class="section"><div class="row"><span>SUBTOTAL:</span><b>${fmt(order.subtotal)}</b></div><div class="row"><span>ENTREGA:</span><b>${fmt(order.deliveryFee)}</b></div><div class="row"><span>TOTAL:</span><b>${fmt(order.total)}</b></div></div>
+    <div class="section">PAGAMENTO: ${esc(order.paymentMethod).toUpperCase()}<br>STATUS: ${esc(statusLabels[order.status])}</div>
+    <div class="footer">Obrigado pela preferência!<br>@cremosoburguer</div>
+  </main></body></html>`
   const win = window.open('', '_blank')
-  if (win) {
-    win.document.write(`<!DOCTYPE html><html><head><title>Pedido #${String(order.number).padStart(3,'0')}</title><style>body{font-family:monospace;font-size:14px;padding:20px}pre{white-space:pre-wrap}</style></head><body><pre>${content}</pre></body></html>`)
-    win.document.close()
-    win.focus()
-    win.print()
-  }
+  if (win) { win.document.write(html); win.document.close(); win.focus(); win.print() }
 }
 
 function OrderCard({
@@ -156,6 +152,8 @@ function OrderCard({
           <p className="flex items-center gap-2 text-muted-foreground text-xs">
             <MapPin className="w-3.5 h-3.5" />{order.customer.address} — {order.customer.neighborhood}
           </p>
+          {order.customer.complement && <p className="text-xs text-muted-foreground">Comp.: {order.customer.complement}</p>}
+          {order.customer.referencePoint && <p className="text-xs text-muted-foreground">Ref.: {order.customer.referencePoint}</p>}
         </div>
 
         <div className="border-t border-border pt-2">

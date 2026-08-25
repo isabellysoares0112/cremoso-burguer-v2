@@ -164,6 +164,8 @@ export async function POST(req: NextRequest) {
       cliente_nome: customer.name,
       telefone: customer.phone,
       endereco: customer.address,
+      complemento_endereco: customer.complement ? String(customer.complement).trim() || null : null,
+      ponto_referencia: customer.referencePoint ? String(customer.referencePoint).trim() || null : null,
       bairro: customer.neighborhood,
       forma_pagamento: paymentMethod,
       observacoes,
